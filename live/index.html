@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>NetWatch · Live events</title>
+  <style>
+    :root { font: 16px/1.5 system-ui,sans-serif; color: #182922; background: #f4f6f2; }
+    * { box-sizing: border-box }
+    body, h1, p { margin: 0 }
+    main, nav { width: min(1060px,92%); margin: auto }
+    header { background: #102f28; color: white }
+    nav, .heading, .tools, .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+    nav { height: 76px }
+    .brand { font-size: 21px; font-weight: 700; letter-spacing: -.8px; gap: 10px }
+    #status { font: 13px ui-monospace,monospace; color: #d9e5df }
+    #status::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 9px; background: #a4b3b0 }
+    #status.online::before { background: #8bf2b7; box-shadow: 0 0 0 4px #8bf2b71a }
+    main { padding: 52px 0 }
+    h1 { font-size: clamp(32px,5vw,46px); line-height: 1.2; letter-spacing: -.05em }
+    .caption { color: #53645c; margin-top: 8px; font-size: 15px }
+    form, section { background: white; border: 1px solid #d7dfd7; border-radius: 12px; margin-top: 26px }
+    form { display: flex; gap: 16px; padding: 22px; align-items: end; flex-wrap: wrap }
+    label { font-size: 14px; font-weight: 600; flex: 1 1 180px }
+    button, input, select { border: 1px solid #bdcbc3; padding: 10px 14px; color: inherit; background: white; font: inherit; border-radius: 7px; min-height: 44px }
+    input { width: 100%; margin-top: 6px; font-size: 16px; font-weight: 400 }
+    button, select { cursor: pointer; font-size: 14px }
+    button { font-weight: 600 }
+    button:hover { background: #edf5f0 }
+    button.primary { color: white; background: #126246; border-color: #126246; padding-inline: 26px }
+    button.primary:hover { background: #094b35 }
+    button:disabled { opacity: .6; cursor: wait }
+    :focus-visible { outline: 3px solid #5293dd; outline-offset: 3px }
+    #error { color: #a42f15; font-size: 14px; margin-top: 12px }
+    #error:empty, [hidden] { display: none }
+    .tools { padding: 14px 22px; border-bottom: 1px solid #e1e7e2 }
+    .tools strong { font-size: 15px }
+    #total { font: 13px ui-monospace,monospace; background: #ecf1ed; border-radius: 5px; padding: 4px 8px; margin-left: 6px }
+    #empty { text-align: center; padding: 68px 16px; color: #53645c }
+    #empty svg { display: block; margin: auto auto 18px }
+    ol { padding: 0; margin: 0; list-style: none }
+    li { display: grid; grid-template-columns: 100px minmax(120px,1fr) 150px 2fr; align-items: center; gap: 16px; padding: 16px 22px; font-size: 14px; overflow-wrap: anywhere }
+    li + li { border-top: 1px solid #e1e7e2 }
+    li time, li strong { font: 14px ui-monospace,monospace }
+    li time { color: #596960 }
+    li strong { font-weight: 600 }
+    li span { width: fit-content; padding: 3px 9px; font-size: 13px; font-weight: 600; color: #1e5b50; background: #ddf4e9; border-radius: 5px }
+    li.ALERT_RAISED span { color: #933917; background: #ffebda }
+    li.COMMAND_DONE span { color: #364797; background: #e9edff }
+    @media (max-width: 680px) {
+      main { padding: 32px 0 }
+      form { display: grid; padding: 16px }
+      .tools { padding: 12px }
+      li { grid-template-columns: 100px 1fr; gap: 9px; padding: 14px }
+      .heading { flex-wrap: wrap }
+    }
+  </style>
+</head>
+<body>
+  <header><nav>
+    <div class="brand">
+      <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+        <path d="M1 17h8L14 4l7 24 5-11h8" fill="none" stroke="#91efb2" stroke-width="3" stroke-linejoin="round"/>
+      </svg>NetWatch
+    </div>
+    <span id="status" role="status">Disconnected</span>
+  </nav></header>
+  <main>
+    <div class="heading">
+      <div><h1>Live events</h1><p class="caption">Alerts, device status changes and command results from the connected node.</p></div>
+      <button id="leave" hidden>Disconnect</button>
+    </div>
+    <form id="login">
+      <label>Username<input name="username" required autocomplete="username" placeholder="Operator or admin"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="primary">Connect</button>
+    </form>
+    <p id="error" role="alert"></p>
+    <section aria-label="Incoming events">
+      <div class="tools">
+        <strong>Event feed <span id="total">0</span></strong>
+        <select id="filter" aria-label="Filter by event type">
+          <option value="">All events</option>
+          <option value="ALERT_RAISED">Alerts</option>
+          <option value="DEVICE_STATUS">Device status</option>
+          <option value="COMMAND_DONE">Commands</option>
+        </select>
+      </div>
+      <div id="empty">
+        <svg width="104" height="48" viewBox="0 0 104 48" aria-hidden="true">
+          <path d="M0 24h104" stroke="#a7bcb1" stroke-dasharray="3 5"/>
+          <path d="M14 24h20l7-13 9 29 9-36 9 20h21" stroke="#32765a" stroke-width="2" fill="none" stroke-linejoin="round"/>
+        </svg>
+        <p id="hint">Sign in to start watching devices.</p>
+      </div>
+      <ol id="feed" aria-label="Latest events first" aria-live="polite" aria-relevant="additions"></ol>
+    </section>
+    <p class="caption">Showing up to 200 recent events · Local arrival time</p>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const form = byId("login"), feed = byId("feed"), filter = byId("filter");
+    const error = byId("error"), statusLabel = byId("status"), leave = byId("leave");
+    let socket;
+
+    function refresh() {
+      const visible = feed.querySelectorAll("li:not([hidden])").length;
+      byId("total").textContent = visible;
+      byId("empty").hidden = visible > 0;
+      byId("hint").textContent = feed.childElementCount ? "No events match this filter."
+        : form.hidden ? "Connected. Waiting for the first event." : "Sign in to start watching devices.";
+    }
+
+    function show(event) {
+      const {type, deviceId, rule, value, from, to, commandId, status} = JSON.parse(event.data);
+      const row = document.createElement("li");
+      row.className = type;
+      row.hidden = Boolean(filter.value && type !== filter.value);
+      const labels = {
+        ALERT_RAISED: ["Alert", rule === "OFFLINE" ? "Heartbeat timeout" : (rule === "CPU_HIGH" ? "High CPU" : "High memory") + " · " + value + "%"],
+        DEVICE_STATUS: ["Device status", (from || "Registered") + " → " + to],
+        COMMAND_DONE: ["Command", "#" + commandId + " · " + status]
+      };
+      const [name, detail] = labels[type];
+      const time = new Date().toLocaleTimeString("en-GB");
+      for (const [tag, text] of [["time", time], ["strong", deviceId], ["span", name], ["p", detail]]) {
+        const cell = document.createElement(tag);
+        cell.textContent = text;
+        row.append(cell);
+      }
+      feed.prepend(row);
+      if (feed.childElementCount > 200) feed.lastChild.remove();
+      refresh();
+    }
+
+    filter.onchange = () => {
+      for (const row of feed.children) row.hidden = Boolean(filter.value && row.className !== filter.value);
+      refresh();
+    };
+
+    function disconnected(message) {
+      statusLabel.textContent = "Disconnected";
+      statusLabel.classList.remove("online");
+      form.hidden = false;
+      form.querySelector("button").disabled = false;
+      leave.hidden = true;
+      error.textContent = message;
+      feed.replaceChildren();
+      refresh();
+    }
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+      form.querySelector("button").disabled = true;
+      error.textContent = "";
+      statusLabel.textContent = "Connecting…";
+      try {
+        const request = fetch("/api/login", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        form.elements.password.value = "";
+        const response = await request;
+        if (!response.ok) return disconnected(response.status === 401 ? "Check your username and password." : "Sign-in failed.");
+        const {token} = await response.json();
+        socket = new WebSocket("wss://" + location.host + "/ws/events?token=" + encodeURIComponent(token));
+        socket.onmessage = show;
+        socket.onopen = () => {
+          statusLabel.textContent = "Connected";
+          statusLabel.classList.add("online");
+          form.hidden = true;
+          leave.hidden = false;
+          refresh();
+        };
+        socket.onclose = e => disconnected(e.code === 1000 ? "" : "Connection lost. Sign in to reconnect.");
+      } catch {
+        disconnected("Cannot reach NetWatch. Check the HTTPS connection.");
+      }
+    };
+    leave.onclick = () => socket.close(1000);
+  </script>
+</body>
+</html>

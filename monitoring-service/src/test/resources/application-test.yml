@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:test;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+netwatch:
+  jwt-secret: test-only-signing-key-never-used-outside-junit
+  operator:
+    password: test-operator
+  admin:
+    password: test-admin
+  scan-interval: 100ms
+  heartbeat-timeout: 2s
+  slow-ms: 0

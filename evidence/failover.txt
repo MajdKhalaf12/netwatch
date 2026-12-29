@@ -1,0 +1,22 @@
+A ready for live test
+stats match
+{"devices":{"ONLINE":0,"OFFLINE":0,"DISCONNECTED":1},"measurements":1,"openAlerts":1,"commands":{"PENDING":0,"SENT":0,"DONE":0,"FAILED":0}}
+2026-12-29T18:41:51+00:00 127.0.0.1 POST /api/login 200 127.0.0.1:8081 200
+2026-12-29T18:41:51+00:00 127.0.0.1 GET /api/stats 200 127.0.0.1:8082 200
+2026-12-29T18:41:51+00:00 127.0.0.1 GET /api/stats 200 127.0.0.1:8081 200
+stopping B 2026-12-29T18:42:01+00:00
+2026-12-29T18:42:01+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8081 201
+2026-12-29T18:42:01+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8082 201
+2026-12-29T18:42:01+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8082 201
+2026-12-29T18:42:01+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8081 201
+after shutdown 2026-12-29T18:42:06+00:00
+2026-12-29T18:42:06+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8081 201
+2026-12-29T18:42:06+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8081 201
+2026-12-29T18:42:06+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8081 201
+2026-12-29T18:42:06+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8081 201
+registration requests=50 errors=0
+window requests=1700 errors=0 rps=70.83 p50=4.02ms p99=16.79ms
+disconnect requests=50 errors=0
+2026-12-29T18:42:01+00:00 127.0.0.1 POST /api/device/measurements 201 127.0.0.1:8082, 127.0.0.1:8081 502, 201
+2026-12-29T18:42:12+00:00 127.0.0.1 POST /api/device/commands/claim 204 127.0.0.1:8082, 127.0.0.1:8081 502, 204
+Checks complete

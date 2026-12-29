@@ -1,0 +1,10 @@
+target/
+data/
+logs/
+*.key
+*.crt
+*.p12
+.env*
+.idea/
+*.iml
+.DS_Store

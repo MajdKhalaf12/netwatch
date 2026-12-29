@@ -1,0 +1,20 @@
+devices=50 threads=200 instances=1 2026-12-29T18:29:49+00:00
+registration requests=50 errors=0
+window requests=4200 errors=0 rps=70.00 p50=3.02ms p99=15.98ms
+disconnect requests=50 errors=0
+devices=100 threads=200 instances=1 2026-12-29T18:30:59+00:00
+registration requests=100 errors=0
+window requests=8400 errors=0 rps=140.00 p50=1.80ms p99=15.06ms
+disconnect requests=100 errors=0
+devices=200 threads=200 instances=1 2026-12-29T18:32:10+00:00
+registration requests=200 errors=0
+window requests=16800 errors=0 rps=280.00 p50=1.26ms p99=13.97ms
+disconnect requests=200 errors=0
+devices=200 threads=10 instances=1 2026-12-29T18:33:21+00:00
+registration requests=200 errors=0
+window requests=16800 errors=0 rps=280.00 p50=1.02ms p99=8.21ms
+disconnect requests=200 errors=0
+devices=200 threads=200 instances=2 2026-12-29T18:34:30+00:00
+registration requests=200 errors=0
+window requests=16800 errors=0 rps=280.00 p50=1.47ms p99=42.90ms
+disconnect requests=200 errors=0
